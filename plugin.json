@@ -1,0 +1,127 @@
+{
+  "name": { "zh": "经期备孕", "en": "Cycle & Pregnancy" },
+  "description": {
+    "zh": "记录经期，预测排卵日与易孕期，跟踪孕期周数与产检时间",
+    "en": "Log periods, predict ovulation and fertile days, and follow pregnancy weeks and checkups"
+  },
+  "author": { "name": "loosbun", "url": "https://github.com/loosbun" },
+  "version": "1.0.0",
+  "api": "1.9",
+  "categories": ["tool", "reminder"],
+  "icon": "icon.svg",
+  "screens": ["phone", "computer"],
+  "screenshots": ["screenshot.png"],
+  "permissions": ["notify"],
+  "pages": [
+    { "id": "cycle", "title": { "zh": "经期备孕", "en": "Cycle & Pregnancy" }, "icon": "icon.svg", "file": "index.html" }
+  ],
+  "settings": "settings.html",
+  "background": "background.html",
+  "agent": {
+    "about": {
+      "zh": "记录和查询月经周期、经期、排卵日、易孕期与孕期。经期、每天的体征日志和孕期日期存放在插件自己的数据里；可记录每天的经量、症状、基础体温、排卵试纸和同房情况。",
+      "en": "Record and look up menstrual cycles, periods, ovulation, fertile days and pregnancy. Periods, daily logs and pregnancy dates are kept in the plugin's own data: daily flow, symptoms, basal body temperature, ovulation test and intimacy can be logged."
+    },
+    "keywords": {
+      "zh": ["月经", "排卵", "易孕期", "孕期", "怀孕", "大姨妈", "例假", "排卵日", "预产期", "产检", "基础体温", "同房", "早孕"],
+      "en": ["period", "menstrual", "ovulation", "fertile window", "pregnancy", "pregnant", "conception", "luteal", "due date", "prenatal", "bbt", "intimacy"]
+    },
+    "actions": [
+      {
+        "id": "status",
+        "description": {
+          "zh": "查看今天的周期状态：周期第几天、阶段、下次经期、排卵日、易孕期，或孕期周数与预产期，以及最近几次经期和最近日志",
+          "en": "Show today's status: cycle day, phase, next period, ovulation and fertile window, or pregnancy weeks and due date, plus recent periods and logs"
+        },
+        "params": { "type": "object", "properties": {}, "additionalProperties": false },
+        "changes": false
+      },
+      {
+        "id": "list_periods",
+        "description": {
+          "zh": "列出现有的经期记录：开始日、结束日和经期天数",
+          "en": "List recorded periods with start date, end date and length in days"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "count": { "type": "integer", "minimum": 1, "maximum": 24, "description": "最多返回最近几条，默认 12" }
+          },
+          "additionalProperties": false
+        },
+        "changes": false
+      },
+      {
+        "id": "log_period",
+        "description": {
+          "zh": "记录一次经期：给出开始日（默认今天），可给出结束日；同一天开始已有记录则更新它",
+          "en": "Record a period: start date (default today) and optional end date; updates the record with the same start date"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "start": { "type": "string", "description": "开始日 YYYY-MM-DD，默认今天" },
+            "end": { "type": "string", "description": "结束日 YYYY-MM-DD，可省略" }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "log_day",
+        "description": {
+          "zh": "记录或修改某一天的日志：经量、症状、基础体温、排卵试纸、同房、备注；给出的字段会覆盖，clear 为 true 时清空这一天",
+          "en": "Log or update one day: flow, symptoms, basal body temperature, ovulation test, intimacy, note; given fields overwrite, clear=true removes the day"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "date": { "type": "string", "description": "日期 YYYY-MM-DD，默认今天" },
+            "flow": { "type": "integer", "minimum": 1, "maximum": 3, "description": "经量：1 少，2 中，3 多" },
+            "symptoms": {
+              "type": "array",
+              "items": { "type": "string", "enum": ["cramps", "backache", "headache", "breast", "mood", "fatigue", "bloating", "nausea"] },
+              "description": "症状"
+            },
+            "bbt": { "type": "number", "minimum": 35, "maximum": 42, "description": "基础体温，摄氏度" },
+            "lh": { "type": "string", "enum": ["neg", "weak", "pos", "strong"], "description": "排卵试纸：neg 阴性，weak 弱阳，pos 阳性，strong 强阳" },
+            "intimacy": { "type": "boolean", "description": "是否同房" },
+            "note": { "type": "string", "maxLength": 500, "description": "备注" },
+            "clear": { "type": "boolean", "description": "为 true 时清空这一天的日志" }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "set_pregnant",
+        "description": {
+          "zh": "设置或更新孕期：给出末次月经第一天 lmp 或预产期 due（二选一），并切换到孕期模式；clear 为 true 时清除孕期并回到经期模式",
+          "en": "Set or update pregnancy from lmp (first day of last period) or due date (one of them) and switch to pregnancy mode; clear=true removes it and returns to cycle mode"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "lmp": { "type": "string", "description": "末次月经第一天 YYYY-MM-DD" },
+            "due": { "type": "string", "description": "预产期 YYYY-MM-DD" },
+            "clear": { "type": "boolean", "description": "为 true 时清除孕期记录" }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "set_mode",
+        "description": {
+          "zh": "切换模式：经期（cycle）、备孕（trying）或孕期（pregnant）",
+          "en": "Switch mode: cycle, trying or pregnant"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["cycle", "trying", "pregnant"] }
+          },
+          "required": ["mode"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}
